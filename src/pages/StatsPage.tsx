@@ -1,20 +1,18 @@
-import { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
 import {
   Box,
   Paper,
   Typography,
   CircularProgress,
-  Alert,
   Button,
-  Grid,
   Card,
   CardContent,
   Divider,
   IconButton,
   Tooltip,
   Snackbar,
-} from '@mui/material';
+} from "@mui/material";
 import {
   ArrowBack as ArrowBackIcon,
   ContentCopy as CopyIcon,
@@ -22,9 +20,10 @@ import {
   TrendingUp as TrendingUpIcon,
   Schedule as ScheduleIcon,
   Link as LinkIcon,
-} from '@mui/icons-material';
-import { api } from '../services/api';
-import type { Link } from '../types';
+} from "@mui/icons-material";
+import { api } from "../services/api";
+import { NotFound } from "../components/NotFound";
+import type { Link } from "../types";
 
 export function StatsPage() {
   const { code } = useParams<{ code: string }>();
@@ -34,12 +33,12 @@ export function StatsPage() {
   const [error, setError] = useState<string | null>(null);
   const [copySuccess, setCopySuccess] = useState(false);
 
-  const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+  const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:3001";
 
   useEffect(() => {
     const fetchLink = async () => {
       if (!code) {
-        setError('No code provided');
+        setError("No code provided");
         setLoading(false);
         return;
       }
@@ -50,7 +49,7 @@ export function StatsPage() {
         const data = await api.getLink(code);
         setLink(data);
       } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to load link');
+        setError(err instanceof Error ? err.message : "Failed to load link");
       } finally {
         setLoading(false);
       }
@@ -65,13 +64,13 @@ export function StatsPage() {
   };
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'Never';
-    return new Date(dateString).toLocaleString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
+    if (!dateString) return "Never";
+    return new Date(dateString).toLocaleString("en-US", {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
     });
   };
 
@@ -79,10 +78,10 @@ export function StatsPage() {
     return (
       <Box
         sx={{
-          display: 'flex',
-          justifyContent: 'center',
-          alignItems: 'center',
-          minHeight: '60vh',
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh",
         }}
       >
         <CircularProgress />
@@ -91,18 +90,7 @@ export function StatsPage() {
   }
 
   if (error || !link) {
-    return (
-      <Box>
-        <Button
-          startIcon={<ArrowBackIcon />}
-          onClick={() => navigate('/')}
-          sx={{ mb: 3 }}
-        >
-          Back to Dashboard
-        </Button>
-        <Alert severity="error">{error || 'Link not found'}</Alert>
-      </Box>
-    );
+    return <NotFound />;
   }
 
   const shortUrl = `${API_BASE_URL}/${link.code}`;
@@ -111,7 +99,7 @@ export function StatsPage() {
     <Box>
       <Button
         startIcon={<ArrowBackIcon />}
-        onClick={() => navigate('/')}
+        onClick={() => navigate("/")}
         sx={{ mb: 3 }}
       >
         Back to Dashboard
@@ -121,44 +109,50 @@ export function StatsPage() {
         Link Statistics
       </Typography>
 
-      <Grid container spacing={3}>
-        <Grid item xs={12} md={4}>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <Box
+          sx={{
+            display: "grid",
+            gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
+            gap: 3,
+          }}
+        >
           <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <TrendingUpIcon sx={{ fontSize: 48, color: 'primary.main', mb: 1 }} />
+            <CardContent sx={{ textAlign: "center" }}>
+              <TrendingUpIcon
+                sx={{ fontSize: 48, color: "primary.main", mb: 1 }}
+              />
               <Typography variant="h3" sx={{ fontWeight: 600, mb: 1 }}>
                 {link.total_clicks}
               </Typography>
               <Typography color="text.secondary">Total Clicks</Typography>
             </CardContent>
           </Card>
-        </Grid>
 
-        <Grid item xs={12} md={4}>
           <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <ScheduleIcon sx={{ fontSize: 48, color: 'success.main', mb: 1 }} />
+            <CardContent sx={{ textAlign: "center" }}>
+              <ScheduleIcon
+                sx={{ fontSize: 48, color: "success.main", mb: 1 }}
+              />
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
                 {formatDate(link.created_at)}
               </Typography>
               <Typography color="text.secondary">Created At</Typography>
             </CardContent>
           </Card>
-        </Grid>
 
-        <Grid item xs={12} md={4}>
           <Card>
-            <CardContent sx={{ textAlign: 'center' }}>
-              <LinkIcon sx={{ fontSize: 48, color: 'info.main', mb: 1 }} />
+            <CardContent sx={{ textAlign: "center" }}>
+              <LinkIcon sx={{ fontSize: 48, color: "info.main", mb: 1 }} />
               <Typography variant="h6" sx={{ fontWeight: 600, mb: 1 }}>
                 {formatDate(link.last_clicked_at)}
               </Typography>
               <Typography color="text.secondary">Last Clicked</Typography>
             </CardContent>
           </Card>
-        </Grid>
+        </Box>
 
-        <Grid item xs={12}>
+        <Box>
           <Paper sx={{ p: 3 }}>
             <Typography variant="h6" sx={{ fontWeight: 600, mb: 2 }}>
               Link Details
@@ -175,17 +169,21 @@ export function StatsPage() {
               </Typography>
               <Box
                 sx={{
-                  display: 'flex',
-                  alignItems: 'center',
+                  display: "flex",
+                  alignItems: "center",
                   gap: 1,
-                  bgcolor: 'grey.100',
+                  bgcolor: "grey.100",
                   p: 2,
                   borderRadius: 1,
                 }}
               >
                 <Typography
                   variant="h6"
-                  sx={{ flexGrow: 1, fontFamily: 'monospace', wordBreak: 'break-all' }}
+                  sx={{
+                    flexGrow: 1,
+                    fontFamily: "monospace",
+                    wordBreak: "break-all",
+                  }}
                 >
                   {link.code}
                 </Typography>
@@ -207,17 +205,17 @@ export function StatsPage() {
               </Typography>
               <Box
                 sx={{
-                  display: 'flex',
-                  alignItems: 'center',
+                  display: "flex",
+                  alignItems: "center",
                   gap: 1,
-                  bgcolor: 'grey.100',
+                  bgcolor: "grey.100",
                   p: 2,
                   borderRadius: 1,
                 }}
               >
                 <Typography
                   variant="body1"
-                  sx={{ flexGrow: 1, wordBreak: 'break-all' }}
+                  sx={{ flexGrow: 1, wordBreak: "break-all" }}
                 >
                   {shortUrl}
                 </Typography>
@@ -227,9 +225,7 @@ export function StatsPage() {
                   </IconButton>
                 </Tooltip>
                 <Tooltip title="Open in new tab">
-                  <IconButton
-                    onClick={() => window.open(shortUrl, '_blank')}
-                  >
+                  <IconButton onClick={() => window.open(shortUrl, "_blank")}>
                     <OpenInNewIcon />
                   </IconButton>
                 </Tooltip>
@@ -246,17 +242,17 @@ export function StatsPage() {
               </Typography>
               <Box
                 sx={{
-                  display: 'flex',
-                  alignItems: 'center',
+                  display: "flex",
+                  alignItems: "center",
                   gap: 1,
-                  bgcolor: 'grey.100',
+                  bgcolor: "grey.100",
                   p: 2,
                   borderRadius: 1,
                 }}
               >
                 <Typography
                   variant="body1"
-                  sx={{ flexGrow: 1, wordBreak: 'break-all' }}
+                  sx={{ flexGrow: 1, wordBreak: "break-all" }}
                 >
                   {link.target_url}
                 </Typography>
@@ -267,7 +263,7 @@ export function StatsPage() {
                 </Tooltip>
                 <Tooltip title="Open in new tab">
                   <IconButton
-                    onClick={() => window.open(link.target_url, '_blank')}
+                    onClick={() => window.open(link.target_url, "_blank")}
                   >
                     <OpenInNewIcon />
                   </IconButton>
@@ -275,8 +271,8 @@ export function StatsPage() {
               </Box>
             </Box>
           </Paper>
-        </Grid>
-      </Grid>
+        </Box>
+      </Box>
 
       <Snackbar
         open={copySuccess}

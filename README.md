@@ -104,7 +104,12 @@ Row Level Security (RLS) is enabled with public access policies for this demo ap
 ## API Endpoints
 
 ### Health Check
-- **GET** `/healthz` - Returns system health status
+- **GET** `/healthz` - Returns comprehensive system health status including:
+  - Service uptime and timestamp
+  - System details (platform, architecture, Node.js version)
+  - Memory usage (total, free, process heap)
+  - System load average and hostname
+  - Process details (PID, memory usage, CPU usage)
 
 ### Links Management
 - **POST** `/api/links` - Create a new short link (409 if code exists)

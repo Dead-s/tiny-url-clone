@@ -18,4 +18,27 @@ export interface HealthResponse {
   version: string;
   uptime: number;
   timestamp: string;
+  system: {
+    platform: string;
+    arch: string;
+    nodeVersion: string;
+    totalMemory: number;
+    freeMemory: number;
+    systemUptime: number;
+    loadAverage: number[];
+    hostname: string;
+  };
+  process: {
+    pid: number;
+    memoryUsage: {
+      rss: number;
+      heapTotal: number;
+      heapUsed: number;
+      external: number;
+    };
+    cpuUsage: {
+      user: number;
+      system: number;
+    };
+  };
 }

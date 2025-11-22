@@ -12,3 +12,9 @@ export interface CreateLinkRequest {
   target_url: string;
   code?: string;
 }
+
+export interface NotFoundProps {
+  title?: string;
+  message?: string;
+  showHomeButton?: boolean;
+}
